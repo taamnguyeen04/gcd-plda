@@ -1,0 +1,17 @@
+{
+  "campaign": "swgcd_icml_p1_20261230",
+  "base_commit_sha": "81d6093e692bd74bc91c627aa96d4d97477af6d9",
+  "spec": {
+    "run_name": "p1_c100ir50_simgcd_dual_pow_s1",
+    "host": "simgcd",
+    "dataset": "cifar100",
+    "imb_ratio": 50,
+    "seed": 1,
+    "sowf_mode": "dual_pow",
+    "srd_weight": 2.0,
+    "bb_lr_scale": 1.0
+  },
+  "command": "python3 -u sowf_a6000/train_simgcd_killtest.py --dataset cifar100 --imb_ratio 50 --seed 1 --epochs 100 --batch_size 128 --num_workers 4 --grad_from_block 11 --bb_lr_scale 1.0 --sowf_mode dual_pow --sowf_beta 0.2 --srd_weight 2.0 --srd_tau_t 0.1 --srd_tau_s 0.15 --anchor_alpha 1.0 --sowf_refresh 10 --out_root /bacon-storage/outputs/swgcd_icml_p1_20261230 --run_name p1_c100ir50_simgcd_dual_pow_s1 --eval_epochs 50,100 --save_ckpt --overwrite",
+  "save_checkpoints": true,
+  "runtime_patch": "choices expanded with w_nuis, zca_total"
+}

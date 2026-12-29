@@ -1,0 +1,50 @@
+# Checkpoints & large binary arrays
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.npy
+*.safetensors
+
+# Keep small split index files required by code
+!**/data_uq_idxs/**/*.pt
+!**/data_uq_idxs_bacon/**/*.pt
+!data_uq_idxs/**/*.pt
+!data_uq_idxs_bacon/**/*.pt
+
+# Python cache & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+venv-hosts/
+
+# Secrets & credentials
+.env
+.env.*
+kaggle.json
+*token*
+*.pem
+*.key
+
+# Datasets & images
+data_src/
+data_parts/
+images/
+CUB_200_2011/
+*.jpg
+*.jpeg
+*.png
+*.tar
+*.tar.gz
+*.zip
+
+# Run outputs (keep runs.csv and small metadata if needed)
+runs/**/checkpoint/
+runs/**/code.zip
+runs/**/log.txt
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db

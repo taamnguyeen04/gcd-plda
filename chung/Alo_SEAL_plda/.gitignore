@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Kaggle & Modal staging / dry-run outputs
+build_kaggle_seal/
+seal_kaggle_dryrun/
+__pycache__/
+*.pyc

@@ -1,0 +1,18 @@
+{
+  "campaign": "swgcd_icml_p1_20261230",
+  "base_commit_sha": "81d6093e692bd74bc91c627aa96d4d97477af6d9",
+  "spec": {
+    "run_name": "p1_air_bacon_a0_lr02_s2",
+    "host": "bacon",
+    "dataset": "aircraft",
+    "imb_ratio": 10,
+    "seed": 2,
+    "anchor_alpha": 0.0,
+    "sowf_mode": "wiener",
+    "srd_weight": 0.0,
+    "bb_lr_scale": 0.2
+  },
+  "command": "python3 -u sowf_a6000/train_bacon_killtest.py --dataset aircraft --imb_ratio 10 --seed 2 --epochs 100 --batch_size 128 --num_workers 4 --grad_from_block 11 --bb_lr_scale 0.2 --sowf_mode wiener --sowf_beta 0.0 --srd_weight 0.0 --srd_tau_t 0.1 --srd_tau_s 0.15 --anchor_alpha 0.0 --sowf_refresh 10 --out_root /bacon-storage/outputs/swgcd_icml_p1_20261230 --run_name p1_air_bacon_a0_lr02_s2 --eval_epochs 50,100 --save_ckpt --overwrite --backbone dinov2_vitb14",
+  "save_checkpoints": true,
+  "runtime_patch": "choices expanded with w_nuis, zca_total"
+}

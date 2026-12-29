@@ -63,11 +63,13 @@ def _base_env() -> Dict[str, str]:
     env["TORCH_HOME"] = TORCH_CACHE_DIR
     env["SIMGCD_DINO_REPO"] = f"{TORCH_CACHE_DIR}/hub/facebookresearch_dinov2_main"
     env["SIMGCD_DINO_WEIGHTS"] = f"{TORCH_CACHE_DIR}/hub/checkpoints/dinov2_vitb14_pretrain.pth"
+    herb_root = f"{DATA_DIR}/herbarium" if os.path.isdir(f"{DATA_DIR}/herbarium") else f"{DATA_DIR}/herbarium_19"
     env["SIMGCD_CUB_ROOT"] = f"{DATA_DIR}/cub"
     env["SIMGCD_SCARS_ROOT"] = f"{DATA_DIR}/cars"
     env["SIMGCD_CIFAR100_ROOT"] = f"{DATA_DIR}/cifar100"
     env["SIMGCD_AIRCRAFT_ROOT"] = f"{DATA_DIR}/aircraft/fgvc-aircraft-2013b"
     env["SIMGCD_IMAGENET_ROOT"] = f"{DATA_DIR}/imagenet"
+    env["SIMGCD_HERBARIUM_ROOT"] = herb_root
     return env
 
 
@@ -107,7 +109,7 @@ def prep_cache_and_cifar100() -> str:
     volumes={STORAGE_DIR: storage_volume},
     cpu=4.0,
     memory=16384,
-    timeout=4 * 3600,
+    timeout=12 * 3600,
 )
 def run_job(job: Dict) -> str:
     """Execute one training run via sowf_a6000/train_simgcd_killtest.py and commit volume outputs."""
@@ -118,7 +120,6 @@ def run_job(job: Dict) -> str:
         "python", "-u", "sowf_a6000/train_simgcd_killtest.py",
         "--run_name", str(job["run_name"]),
         "--dataset", str(job["dataset"]),
-        "--imb_ratio", str(job["imb_ratio"]),
         "--seed", str(job.get("seed", 0)),
         "--epochs", str(job.get("epochs", 200)),
         "--num_workers", "4",
@@ -133,10 +134,15 @@ def run_job(job: Dict) -> str:
         "--eval_epochs", str(job.get("eval_epochs", "30,60,100,200")),
         "--out_root", OUT_ROOT,
     ]
+    if job.get("imb_ratio") is not None:
+        cmd += ["--imb_ratio", str(job["imb_ratio"])]
     if job.get("adaptive_srd", False):
         cmd.append("--adaptive_srd")
     if job.get("auto_match_tau", False):
         cmd.append("--auto_match_tau")
+    last_pt = Path(OUT_ROOT) / str(job["run_name"]) / "last.pt"
+    if last_pt.is_file():
+        cmd += ["--resume", str(last_pt)]
 
     print(f"[MODAL T4] Starting {job['run_name']}:\n  " + " ".join(cmd), flush=True)
     proc = subprocess.Popen(cmd, cwd=REMOTE_REPO, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
@@ -207,6 +213,49 @@ def launch_wave() -> None:
         print(f"  [FINISHED] {name}: {res}", flush=True)
     print("\n=== ALL MODAL T4 JOBS COMPLETE — FINAL SUMMARY ===", flush=True)
     print_summary.remote()
+
+
+@app.local_entrypoint()
+def launch(
+    run_name: str,
+    dataset: str = "herbarium_19",
+    imb_ratio: int | None = None,
+    seed: int = 0,
+    epochs: int = 100,
+    srd_weight: float = 0.0,
+    sowf_mode: str = "dual_pow",
+    sowf_beta: float = 0.20,
+    sowf_refresh: int = 10,
+    anchor_alpha: float = 0.35,
+    srd_tau_s: float = 0.15,
+    srd_tau_t: float = 0.10,
+    val_frac: float = 0.0,
+    adaptive_srd: bool = False,
+    auto_match_tau: bool = False,
+    eval_epochs: str = "30,60,100",
+    gpu: str = "T4",
+) -> None:
+    job = dict(
+        run_name=run_name,
+        dataset=dataset,
+        imb_ratio=imb_ratio,
+        seed=seed,
+        epochs=epochs,
+        srd_weight=srd_weight,
+        sowf_mode=sowf_mode,
+        sowf_beta=sowf_beta,
+        sowf_refresh=sowf_refresh,
+        anchor_alpha=anchor_alpha,
+        srd_tau_s=srd_tau_s,
+        srd_tau_t=srd_tau_t,
+        val_frac=val_frac,
+        adaptive_srd=adaptive_srd,
+        auto_match_tau=auto_match_tau,
+        eval_epochs=eval_epochs,
+    )
+    print(f"[LAUNCH] {run_name} on Modal GPU={gpu}...", flush=True)
+    res = run_job.with_options(gpu=gpu).remote(job)
+    print(f"[FINISHED] {res}", flush=True)
 
 
 @app.local_entrypoint()

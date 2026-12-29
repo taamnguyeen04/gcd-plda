@@ -263,6 +263,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dump_milestone_npz", action="store_true", default=False, help="Save compact float16 epXXX_features.npz at every eval milestone (for trajectory audit)")
     p.add_argument("--save_ckpt", action="store_true", default=True, help="Save last.pt, best_du.pt, and best_test.pt")
     p.add_argument("--no_save_ckpt", action="store_true", default=False, help="Disable saving .pt checkpoints")
+    p.add_argument("--resume", type=str, default="", help="Optional path to last.pt to resume training")
     p.add_argument("--out_root", type=str, required=True)
     p.add_argument("--overwrite", action="store_true", default=False, help="Re-run even if summary.json already exists")
     return p
@@ -416,8 +417,26 @@ def main() -> None:
     do_save_ckpt = bool(args.save_ckpt and not args.no_save_ckpt)
     best_du_score, best_du_epoch = -1.0, -1
     best_test_score, best_test_epoch = -1.0, -1
+    start_epoch = 0
+    if args.resume and Path(args.resume).is_file():
+        ck = torch.load(args.resume, map_location=DEVICE, weights_only=False)
+        backbone.load_state_dict(ck["backbone"])
+        projector.load_state_dict(ck["projector"])
+        if use_srd and sowf_buf is not None and ck.get("sowf_buf") is not None:
+            sowf_buf.load_state_dict(ck["sowf_buf"])
+            ref_blocks, ref_norm = clone_tail_blocks(backbone, args.grad_from_block)
+        if ck.get("optimizer") is not None:
+            optimizer.load_state_dict(ck["optimizer"])
+        if ck.get("scheduler") is not None:
+            scheduler.load_state_dict(ck["scheduler"])
+        start_epoch = int(ck["epoch"])
+        curve_csv = out_dir / "epoch_curve.csv"
+        if curve_csv.is_file():
+            with open(curve_csv, "r", encoding="utf-8") as f:
+                milestone_rows = list(csv.DictReader(f))
+        print(f"[RESUME] Loaded {args.resume} at epoch {start_epoch}/{args.epochs} (kept {len(milestone_rows)} curve rows)", flush=True)
 
-    for epoch in range(args.epochs):
+    for epoch in range(start_epoch, args.epochs):
         t_ep = time.time()
         if use_srd and epoch > 0 and args.sowf_refresh > 0 and (epoch % args.sowf_refresh == 0):
             xl_e, _, yl_e = extract_features_and_logits(backbone, projector, cov_loader)

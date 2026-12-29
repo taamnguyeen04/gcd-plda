@@ -137,8 +137,8 @@ def spectral_relational_distill_loss(
                 sim_t = (1.0 - anchor_alpha) * sim_t + anchor_alpha * (t0_a @ t0_b.T)
             sim_t = sim_t / tau_teacher
 
-        sim_s = sim_s.masked_fill(eye_mask, -1e9)
-        sim_t = sim_t.masked_fill(eye_mask, -1e9)
+        sim_s = sim_s.float().masked_fill(eye_mask, -1e9)
+        sim_t = sim_t.float().masked_fill(eye_mask, -1e9)
         p_t = F.softmax(sim_t, dim=-1)
         log_p_s = F.log_softmax(sim_s, dim=-1)
         total_loss = total_loss + F.kl_div(log_p_s, p_t, reduction="batchmean")

@@ -506,6 +506,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out_root", type=str, required=True)
     p.add_argument("--save_ckpt", action="store_true", default=True, help="Save last.pt, best_du.pt, and best_test.pt")
     p.add_argument("--no_save_ckpt", action="store_true", default=False, help="Disable saving .pt checkpoints")
+    p.add_argument("--resume", type=str, default="", help="Optional path to last.pt to resume training")
     p.add_argument("--overwrite", action="store_true", default=False)
     return p
 
@@ -707,8 +708,28 @@ def main() -> None:
     best_test_score, best_test_epoch = -1.0, -1
 
     xl = yl = xu = lu = yu = xt = lt = yt = None
+    start_epoch = 0
+    if args.resume and Path(args.resume).is_file():
+        ck = torch.load(args.resume, map_location=DEVICE, weights_only=False)
+        model.load_state_dict(ck["model"])
+        if ck.get("M_sf") is not None:
+            M_sf = ck["M_sf"].to(DEVICE)
+        if ck.get("M_fo") is not None:
+            M_fo = ck["M_fo"].to(DEVICE)
+        if use_srd and sowf_buf is not None and ck.get("sowf_buf") is not None:
+            sowf_buf.load_state_dict(ck["sowf_buf"])
+            ref_blocks, ref_norm = clone_tail_blocks(model.backbone, args.grad_from_block)
+        if ck.get("optimizer") is not None:
+            optimizer.load_state_dict(ck["optimizer"])
+        if ck.get("scheduler") is not None:
+            scheduler.load_state_dict(ck["scheduler"])
+        start_epoch = int(ck["epoch"])
+        if curve_path.is_file():
+            with open(curve_path, "r", encoding="utf-8") as f:
+                curve_rows = list(csv.DictReader(f))
+        print(f"[RESUME] Loaded {args.resume} at epoch {start_epoch}/{args.epochs} (kept {len(curve_rows)} curve rows)", flush=True)
 
-    for epoch in range(args.epochs):
+    for epoch in range(start_epoch, args.epochs):
         ep1 = epoch + 1
         if use_srd and args.sowf_refresh > 0 and epoch > 0 and (epoch % args.sowf_refresh == 0):
             ref_blocks, ref_norm = clone_tail_blocks(model.backbone, args.grad_from_block)

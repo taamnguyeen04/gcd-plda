@@ -135,6 +135,8 @@ def _build_train_cmd(job: Dict) -> List[str]:
         cmd.append("--auto_match_tau")
     if job.get("overwrite", False):
         cmd.append("--overwrite")
+    if job.get("resume"):
+        cmd += ["--resume", str(job["resume"])]
     for extra in job.get("extra_args", []) or []:
         cmd.append(str(extra))
     return cmd
@@ -188,13 +190,16 @@ def prep_cache_remote() -> str:
     volumes={STORAGE_DIR: storage_volume},
     cpu=4.0,
     memory=16384,
-    timeout=6 * 3600,
+    timeout=12 * 3600,
 )
 def run_job(job: Dict) -> str:
     """Execute one SEAL + PLDA/CW/SW-GCD training run and auto-compute full MMF table."""
     storage_volume.reload()
     out_root = str(job.get("out_root", OUT_ROOT))
     os.makedirs(out_root, exist_ok=True)
+    last_pt = Path(out_root) / str(job["run_name"]) / "last.pt"
+    if last_pt.is_file() and not job.get("overwrite", False) and not job.get("resume"):
+        job = {**job, "resume": str(last_pt)}
     env = _base_env()
     cmd = _build_train_cmd(job)
 

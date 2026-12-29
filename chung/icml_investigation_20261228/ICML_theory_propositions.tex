@@ -1,0 +1,88 @@
+% ============================================================================
+% Formal Theoretical Analysis for ICML Submission (Self-Contained 1-Page Module)
+% Bridges E2-H3 (Directional Known-Pull vs. Isotropic Drift) and
+% E3 / E5 (Shared-Nuisance Spectral Subspace Optimality & Finite-Sample Boundary)
+% ============================================================================
+
+\section{Theoretical Analysis: Directional Known-Pull and Open-World Spectral Optimality}
+\label{sec:theory}
+
+We formalize the two empirical mechanisms established in Sections~\ref{sec:e1}--\ref{sec:e3}: (i) why supervised updates on Known classes $D_L$ degrade held-out Novel separability far more severely than isotropic parameter drift of equal norm, and (ii) why generalized eigenspace filtering of $(\Sigma_T, \Sigma_W)$ recovers the optimal linear discriminant for unseen Novel categories under shared nuisance covariance—while explicitly predicting its finite-sample breakdown under extreme low-shot tails.
+
+\subsection{Setup and Shared-Nuisance Open-World Model}
+Let $f_\theta : \mathcal{X} \to \mathbb{S}^{d-1}$ denote a pretrained vision encoder (with trainable last-block parameters $\theta \in \mathbb{R}^p$), yielding unit-normalized representations $z = f_\theta(x) \in \mathbb{R}^d$. Let $\mathcal{C} = \mathcal{C}_{\mathrm{kn}} \cup \mathcal{C}_{\mathrm{nov}}$ partition the $C$ total categories into $K = |\mathcal{C}_{\mathrm{kn}}|$ Known classes (observed in $D_L$) and $C - K$ unseen Novel classes (present only unlabeled in $D_U$).
+
+Consider an open-world Gaussian mixture model in feature space where each class $c \in \mathcal{C}$ has mean $\mu_c \in \mathbb{R}^d$ and shares an intra-class nuisance covariance $\Sigma_W \succ 0$ capturing cross-class nuisance variations (pose, illumination, background, viewpoint):
+\begin{equation}
+  z \mid (y = c) \sim \mathcal{N}(\mu_c, \Sigma_W), \qquad
+  \Sigma_T = \mathrm{Cov}_{D_L \cup D_U}(z) = \Sigma_W + \Sigma_B^{\mathrm{all}},
+  \label{eq:ow_gmm}
+\end{equation}
+where $\Sigma_B^{\mathrm{all}} = \sum_{c \in \mathcal{C}} \pi_c (\mu_c - \bar{\mu})(\mu_c - \bar{\mu})^\top \succeq 0$ is the \emph{open-world} between-class covariance spanning \emph{both} Known and Novel centroids, and $\pi_c$ are mixture proportions in $D_L \cup D_U$. Crucially, $\Sigma_W$ is estimable from $D_L$ alone without Novel labels, whereas $\Sigma_T$ is estimable from $D_L \cup D_U$ without Novel labels.
+
+\subsection{Proposition 1: Directional Known-Pull vs.\ Norm-Matched Isotropic Drift}
+
+For any unseen Novel sample $(x, y)$ with $y = n \in \mathcal{C}_{\mathrm{nov}}$, define its local cosine margin against the nearest Known class centroid $\mu_{k^*}$ ($k^* = \arg\max_{k \in \mathcal{C}_{\mathrm{kn}}} \langle \mu_n, \mu_k \rangle$) as
+\begin{equation}
+  m_{\mathrm{nov}}(\theta) := \mathbb{E}_{z \sim \mathcal{D}_n}\!\left[\langle z_\theta, \mu_{n,\theta} \rangle - \langle z_\theta, \mu_{k^*,\theta} \rangle\right].
+\end{equation}
+Let $J_z = \frac{\partial z_\theta}{\partial \theta} \in \mathbb{R}^{d \times p}$ denote the feature Jacobian and let $\mathcal{S}_{\mathrm{kn}} = \mathrm{span}\{\mu_k - \bar{\mu}_{\mathrm{kn}}\}_{k \in \mathcal{C}_{\mathrm{kn}}}$ denote the Known discriminative subspace (dimension $\le K - 1$), with orthogonal projector $P_{\mathrm{kn}}$ and complement $P_{\perp} = I - P_{\mathrm{kn}}$.
+
+\begin{proposition}[First-Order Asymmetry of Directional Known Gradients vs.\ Isotropic Drift]
+\label{prop:directional_drift}
+Consider a parameter update $\Delta \theta \in \mathbb{R}^p$ with fixed Euclidean norm $\|\Delta \theta\|_2 = r$ applied to the pretrained encoder $\theta_0$:
+\begin{enumerate}
+  \item \textbf{Isotropic Drift Control:} If $\Delta \theta_{\mathrm{rand}} = r \cdot u$ with $u \sim \mathrm{Unif}(\mathbb{S}^{p-1})$ independent of the data, then to first order in $r$,
+  \begin{equation}
+    \mathbb{E}_u[\Delta m_{\mathrm{nov}}(\Delta \theta_{\mathrm{rand}})] = 0, \qquad
+    \mathrm{Var}_u[\Delta m_{\mathrm{nov}}(\Delta \theta_{\mathrm{rand}})] = \frac{r^2}{p}\,\|\nabla_\theta m_{\mathrm{nov}}(\theta_0)\|_2^2 = \mathcal{O}\!\left(\frac{r^2}{p}\right).
+  \end{equation}
+  \item \textbf{Supervised Known-Pull Gradient:} Let $g_{\mathrm{sup}} = \nabla_\theta \mathcal{L}_{\mathrm{sup}}(D_L)$ be the cross-entropy / SupCon gradient on Known classes, whose feature-space push $\delta z = - \eta J_z g_{\mathrm{sup}}$ lies in the column space of Known-prototype residuals $\mathrm{span}\{w_k - w_{k'}\}_{k,k' \in \mathcal{C}_{\mathrm{kn}}}$. Under cosine normalization on $\mathbb{S}^{d-1}$, increasing the Known-subspace norm $\|P_{\mathrm{kn}} \tilde{z}\|_2$ by a factor $(1 + \alpha)$ while leaving the orthogonal Novel component $P_\perp \tilde{z}$ unreinforced contracts the normalized orthogonal Novel separation by
+  \begin{equation}
+    \frac{\|P_\perp (z_n' - z_{n'}')\|_2}{\|P_\perp (z_n - z_{n'})\|_2}
+    \;\approx\;
+    \frac{1}{\sqrt{1 + (2\alpha + \alpha^2)\,\|P_{\mathrm{kn}} z\|_2^2}} \;<\; 1,
+  \end{equation}
+  while simultaneously pulling any Novel sample with positive Known projection $\langle z, \mu_{k^*} \rangle > 0$ toward the nearest Known attractor $\mu_{k^*}$ (increasing $N\!\to\!K$ encroachment).
+  \item \textbf{Long-Tail Amplification:} Under class imbalance with tail count $n_{\min} \ll n_{\max}$, minority-Known classes contribute fraction $\propto n_{\min}/N_L$ to $g_{\mathrm{sup}}$, reducing the effective rank of $P_{\mathrm{kn}}$ and causing $L_2$-normalized features of both tail-Known and Novel classes to collapse toward head-Known attractors unless orthogonal signal directions in $\mathcal{S}_\perp$ are actively anchored.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof Sketch]
+(1) By first-order Taylor expansion, $\Delta m_{\mathrm{nov}}(\Delta \theta) = \langle \nabla_\theta m_{\mathrm{nov}}(\theta_0), \Delta \theta \rangle + \mathcal{O}(r^2)$. For $u \sim \mathrm{Unif}(\mathbb{S}^{p-1})$, $\mathbb{E}[u]=0$ and $\mathbb{E}[uu^\top] = \frac{1}{p} I_p$, immediately yielding zero mean and variance $(r^2/p)\|\nabla_\theta m_{\mathrm{nov}}\|_2^2$. Since $p \approx 7.1 \times 10^6$ for ViT-B last block, random norm-matched updates leave local Novel geometry nearly intact (empirically only $-3.5\,\mathrm{pp}$ at $\|\Delta\theta\|_2 = 24.1$, Fig.~\ref{fig:e2}a).
+(2) Decompose pre-normalized features as $\tilde{z} = \tilde{z}_{\mathrm{kn}} + \tilde{z}_\perp$ with $\tilde{z}_{\mathrm{kn}} = P_{\mathrm{kn}}\tilde{z}$ and $\tilde{z}_\perp = P_\perp \tilde{z}$. Because $\mathcal{L}_{\mathrm{sup}}$ depends only on inner products with Known prototypes (or Known positive pairs), its gradient amplifies $\|\tilde{z}_{\mathrm{kn}}\|_2 \mapsto (1+\alpha)\|\tilde{z}_{\mathrm{kn}}\|_2$ without reinforcing $\tilde{z}_\perp$. Upon unit-sphere renormalization $z' = \tilde{z}' / \|\tilde{z}'\|_2$, the denominator grows by $\sqrt{1 + (2\alpha+\alpha^2)\|\tilde{z}_{\mathrm{kn}}\|_2^2/\|\tilde{z}\|_2^2}$, uniformly shrinking all orthogonal Novel-vs-Novel distances while magnifying the shared Known component $\langle z_n', \mu_{k^*}' \rangle$.
+(3) In long-tailed $D_L$, the expected supervised gradient is weighted by empirical class frequencies $\hat{\pi}_k \propto n_k$, concentrating amplification along head-class directions and inducing the empirical scarcity-plus-skew flip measured in E2-H2 (Fig.~\ref{fig:e2}b).
+\end{proof}
+
+\subsection{Proposition 2: Open-World Optimality of $(\Sigma_T, \Sigma_W)$ and Its Low-Shot Boundary}
+
+Let $M := \Sigma_W^{-1/2} \Sigma_T \Sigma_W^{-1/2} = U \operatorname{diag}(\gamma_1, \dots, \gamma_d) U^\top$ be the generalized eigensystem of $(\Sigma_T, \Sigma_W)$, where $\gamma_1 \le \dots \le \gamma_d$ are the generalized eigenvalues and $u_j$ are the whitened eigenvectors.
+
+\begin{proposition}[Shared-Nuisance Signal Ordering, MMSE Optimality, and Low-Shot Breakdown]
+\label{prop:spectral_optimality}
+Under the open-world shared-nuisance model~\eqref{eq:ow_gmm}:
+\begin{enumerate}
+  \item \textbf{Exact Open-World SNR Identification Without Novel Labels:} In the whitened coordinates $\tilde{z} = \Sigma_W^{-1/2}(z - \bar{\mu})$, every eigen-direction $u_j$ satisfies
+  \begin{equation}
+    \gamma_j = u_j^\top \Sigma_W^{-1/2} (\Sigma_W + \Sigma_B^{\mathrm{all}}) \Sigma_W^{-1/2} u_j
+    = 1 + \underbrace{u_j^\top \Sigma_W^{-1/2} \Sigma_B^{\mathrm{all}} \Sigma_W^{-1/2} u_j}_{\mathrm{SNR}^{\mathrm{all}}_j \;\ge\; 0}.
+  \end{equation}
+  In particular, any direction with $\gamma_j = 1$ (empirically $\hat{\gamma}_j \le 1$) has \emph{zero} between-class variance across \emph{both} Known and unseen Novel classes ($u_j^\top \Sigma_W^{-1/2} \Sigma_B^{\mathrm{nov}} \Sigma_W^{-1/2} u_j = 0$), so discarding $\gamma_j \le 1$ removes pure shared nuisance without losing Novel class signal.
+  \item \textbf{MMSE / Wiener Optimality for Unseen Classes:} Under a Gaussian prior on class centroids $\tilde{\mu}_c \sim \mathcal{N}(0, \operatorname{diag}(\gamma_j - 1))$ in eigen-coordinates $\xi = U^\top \tilde{z}$, the Bayes minimum mean-squared error (MMSE) estimate of the true class centroid given a single noisy observation $\xi$ is the diagonal Wiener shrinkage filter
+  \begin{equation}
+    \hat{\xi}_j^{\mathrm{MMSE}} = \mathbb{E}[\tilde{\mu}_{c,j} \mid \xi_j] = \frac{\max(\gamma_j - 1, 0)}{\gamma_j}\,\xi_j = \max\!\left(0, 1 - \frac{1}{\gamma_j}\right)\xi_j,
+  \end{equation}
+  whose square-root inner-product map $g_{\mathrm{Wiener}}(\gamma_j) = \sqrt{\max(0, 1 - 1/\gamma_j)}$ renders Euclidean cosine similarity proportional to the exact open-world posterior-mean similarity. The Dual-Pow modulator $g_\beta(\gamma_j) = \gamma_j^{-\beta} \sqrt{\max(0, 1 - 1/\gamma_j)}$ ($\beta \in [0, 0.25]$) further tempers dominant head-class eigenvalues under long-tailed $\pi_c$.
+  \item \textbf{Explicit Finite-Sample Low-Shot Boundary:} Let $\hat{\Sigma}_W$ be estimated from $D_L$ with effective degrees of freedom $N_{\mathrm{eff}} = \sum_{k : n_k \ge 2} (n_k - 1)$ and OAS shrinkage $\rho \in (0,1)$. By standard matrix concentration~\citep{vershynin2018high}, the unshrunk covariance estimation error scales as
+  \begin{equation}
+    \|\hat{\Sigma}_W - \Sigma_W\|_{\mathrm{op}} = \mathcal{O}\!\left(\|\Sigma_W\|_{\mathrm{op}} \sqrt{\frac{d}{N_{\mathrm{eff}}}}\right),
+  \end{equation}
+  and class-balanced weights $w_k = \frac{n_k - 1}{(n_k - 1) + m}$ incur high variance whenever the median per-class sample count $\mathrm{med}(n_k)$ is small ($n_k \le 5$). Consequently, when $d / N_{\mathrm{eff}}$ is large or many Known classes are extreme low-shot, inverting $\hat{\Sigma}_W$ amplifies estimation noise rather than suppressing true nuisance—predicting the exact boundary observed on Aircraft ($\le 5$/class: $-3.75\,\mathrm{pp}$) and SEAL Herbarium-19 ($341$ low-shot Known classes: $-3.41\,\mathrm{pp}$ vs.\ `RAW+CW`).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof Sketch]
+(1) Substituting $\Sigma_T = \Sigma_W + \Sigma_B^{\mathrm{all}}$ directly into $M = \Sigma_W^{-1/2}\Sigma_T\Sigma_W^{-1/2}$ gives $M = I_d + \Sigma_W^{-1/2}\Sigma_B^{\mathrm{all}}\Sigma_W^{-1/2}$. Because $\Sigma_B^{\mathrm{all}} = \Sigma_B^{\mathrm{kn}} + \Sigma_B^{\mathrm{nov}} + \Sigma_B^{\mathrm{cross}} \succeq 0$ (as a mixture of positive semidefinite rank-1 centroid outer products), $u_j^\top \Sigma_W^{-1/2}\Sigma_B^{\mathrm{all}}\Sigma_W^{-1/2}u_j = 0 \implies \gamma_j = 1$ implies zero variance for every class mean along $u_j$, including unseen Novel classes.
+(2) In the eigenbasis $U$, coordinates decouple as $\xi_j \mid \tilde{\mu}_{c,j} \sim \mathcal{N}(\tilde{\mu}_{c,j}, 1)$ with prior $\tilde{\mu}_{c,j} \sim \mathcal{N}(0, \tau_j^2)$ where $\tau_j^2 = \max(\gamma_j - 1, 0)$. By Gaussian conjugacy, $\mathbb{E}[\tilde{\mu}_{c,j} \mid \xi_j] = \frac{\tau_j^2}{\tau_j^2 + 1}\xi_j = \left(1 - \frac{1}{\gamma_j}\right)_+\xi_j$. Applying $g(\gamma_j) = \sqrt{(1 - 1/\gamma_j)_+}$ to each query yields $\langle g(\gamma)\odot \xi^{(1)}, g(\gamma)\odot \xi^{(2)} \rangle = \sum_j (1 - 1/\gamma_j)_+ \xi_j^{(1)} \xi_j^{(2)}$, matching the exact PLDA log-likelihood ratio kernel~\citep{ioffe2006probabilistic} in an open-world form requiring zero Novel labels.
+(3) Follows directly from sub-Gaussian sample covariance concentration with $N_{\mathrm{eff}}$ centered degrees of freedom across Known classes, explaining both why OAS shrinkage is essential and why PLDA should automatically defer to raw Cap-Ward (`RAW+CW`) when per-class Known counts fall into the extreme low-shot regime.
+\end{proof}

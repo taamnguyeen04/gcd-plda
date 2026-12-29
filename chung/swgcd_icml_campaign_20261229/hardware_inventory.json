@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-29",
+  "local_gpu": {
+    "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_mib": 6141,
+    "free_mib": 5921,
+    "driver": "581.57",
+    "policy": "smoke/debug/offline eval only (avoid heavy training battery drain)"
+  },
+  "local_cpu": {
+    "name": "13th Gen Intel Core i7-13705H",
+    "cores": 14,
+    "threads": 20,
+    "ram_gb": 31.7,
+    "ram_free_gb": 11.6
+  },
+  "disk_free_gb": {
+    "C": 72.1,
+    "D": 42.4,
+    "G": 68.5
+  },
+  "modal_profiles": {
+    "healthy_idle": [
+      "tam04",
+      "tam11",
+      "tam12"
+    ],
+    "exhausted_do_not_launch": [
+      "tam06",
+      "tam10"
+    ],
+    "user_reserved_do_not_touch": [
+      "tam01",
+      "tam02",
+      "tam03",
+      "tam05"
+    ]
+  },
+  "kaggle_cli": "C:\\Users\\tam\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\kaggle.exe",
+  "source_commits": {
+    "Alo_SimGCD_dev": "81d6093e692bd74bc91c627aa96d4d97477af6d9",
+    "Alo_SimGCD_archive": "795d7cd9d619f9525bc0e454eb00712dc307fccc",
+    "Alo_SEAL_main": "8eacbf7be31306ca6c6c31c9558de0a12695bdf6"
+  }
+}

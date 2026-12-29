@@ -1,0 +1,37 @@
+{
+  "investigation": "V3 (NCD_GCD (3).docx)",
+  "date": "2026-12-28",
+  "modal_profiles_used": [
+    "tam04",
+    "tam11",
+    "tam12"
+  ],
+  "modal_profiles_untouched": [
+    "tam01",
+    "tam02",
+    "tam03",
+    "tam05"
+  ],
+  "modal_profiles_exhausted_prior": [
+    "tam06",
+    "tam10"
+  ],
+  "completed_tracks": [
+    "P0",
+    "B1",
+    "B2",
+    "B3",
+    "B4-Offline",
+    "B4-Swap",
+    "B5-Cross",
+    "B9",
+    "A1-Fix+LOO",
+    "A2-Clean",
+    "Unit-Tests"
+  ],
+  "remaining_optional": [
+    "B5-Cross multi-seed (s1/s2) & BaCon Aircraft alpha=0.0 5-arm seed-matched",
+    "B6 unseen-dataset prospective policy beyond Pets/Flowers/DTD"
+  ],
+  "artifacts_count": 20
+}

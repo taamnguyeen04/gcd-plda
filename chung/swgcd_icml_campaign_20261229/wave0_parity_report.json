@@ -1,0 +1,14 @@
+{
+  "zero_leakage_refresh_sig": [
+    "self",
+    "x_lab",
+    "y_lab",
+    "x_du",
+    "is_epoch0"
+  ],
+  "srd_loss_finite": true,
+  "srd_loss_value": 2.206824,
+  "student_grad_norm": 0.236428,
+  "teacher_grad_is_none": true,
+  "zero_weight_exact_parity": true
+}

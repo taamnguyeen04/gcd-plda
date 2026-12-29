@@ -1,0 +1,16 @@
+{
+  "id": "frankyshipwright/icml-e4-in100-simgcd-within-only",
+  "title": "icml e4_in100_simgcd_within_only",
+  "code_file": "run_script.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "minhtmnguyntrn/imagenet100-cmc"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

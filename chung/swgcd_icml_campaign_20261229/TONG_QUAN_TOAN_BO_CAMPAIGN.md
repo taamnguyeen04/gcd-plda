@@ -1,11 +1,11 @@
-# TỔNG QUAN TOÀN BỘ CAMPAIGN — **97 lượt ĐÃ XONG** + **10 pack Wave-4 ĐANG CHẠY**
+# TỔNG QUAN TOÀN BỘ CAMPAIGN — **117 lượt ĐÃ LƯU AN TOÀN** (đã tạm dừng toàn bộ GPU)
 
-- **Cập nhật:** 2026-12-30 11:36
-- **Đủ 4 host:** `SimGCD`, `BaCon`, `SEAL`, **`SelEx`** (cùng `dinov2_vitb14` / official SelEx)
-- **Quy tắc:** 100% leak-free, chỉ dùng **epoch cuối (`Final Epoch`)**, KHÔNG dùng `best_test.pt` / `best_du.pt`.
+- **Cập nhật:** 2026-12-30 11:54
+- **Trạng thái GPU:** **0** job đang chạy (đã tạm dừng theo yêu cầu).
+- **Đủ 4 host:** `SimGCD`, `BaCon`, `SEAL`, `SelEx`.
 - **GitHub:** https://github.com/taamnguyeen04/gcd-plda (`main`)
 
-## 1. Bảng kết quả 97 lượt ĐÃ HOÀN TẤT (trung bình ± std trên Test)
+## Bảng kết quả 117 lượt (`Final Epoch`, 100% leak-free)
 
 | Cấu hình | n | Ep | HEAD | RAW+KM | RAW+CW | PLDA+CW | Hyb50+CW | Oracle | DU P+CW |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -41,20 +41,15 @@
 | `w3_cub_simgcd_closer` | 3 | 100 | 63.75 ± 0.56 | 69.25 ± 0.47 | 71.10 ± 0.29 | 70.00 ± 0.41 | 70.15 ± 0.11 | 80.79 ± 0.40 | 68.04 ± 0.98 |
 | `w3_cub_simgcd_dp_a00` | 3 | 100 | 62.38 ± 1.91 | 62.29 ± 1.50 | 65.13 ± 1.97 | 62.75 ± 2.69 | 63.10 ± 2.72 | 77.25 ± 2.06 | 60.98 ± 1.89 |
 | `w3_cub_simgcd_dp_a035` | 3 | 100 | 62.92 ± 1.25 | 67.26 ± 0.51 | 69.83 ± 0.75 | 66.90 ± 1.27 | 66.92 ± 0.94 | 80.83 ± 1.12 | 64.36 ± 1.92 |
+| `w4_air_selex_dp_a035` | 1 | 50 | n/a | 32.42 | 31.88 | 30.80 | 31.02 | 43.12 | 31.28 |
+| `w4_air_selex_plain` | 2 | 50 | n/a | 48.39 ± 0.42 | 46.03 ± 1.05 | 47.85 ± 0.78 | 47.55 ± 0.32 | 60.73 ± 1.39 | 45.63 ± 1.40 |
+| `w4_c100ir50_selex_dp_a10` | 3 | 20 | n/a | 70.74 ± 1.73 | 73.21 ± 1.73 | 73.05 ± 1.27 | 73.07 ± 1.66 | 81.07 ± 1.04 | 68.31 ± 2.81 |
+| `w4_c100ir50_selex_plain` | 3 | 20 | n/a | 68.62 ± 0.70 | 69.84 ± 1.07 | 69.39 ± 0.39 | 69.82 ± 0.25 | 79.49 ± 0.16 | 65.67 ± 1.16 |
+| `w4_cars_simgcd_closer` | 3 | 100 | 57.40 ± 1.85 | 59.21 ± 1.07 | 59.08 ± 1.05 | 63.71 ± 0.98 | 63.98 ± 0.92 | 75.48 ± 1.01 | 58.53 ± 0.86 |
+| `w4_cub200e_simgcd_lr02` | 2 | 200 | 53.65 ± 0.86 | 68.59 ± 0.01 | 71.50 ± 0.69 | 71.34 ± 0.39 | 71.50 ± 0.65 | 83.25 ± 0.54 | 65.41 ± 0.88 |
+| `w4_cub200e_simgcd_plain` | 2 | 200 | 53.53 ± 0.88 | 65.33 ± 0.13 | 67.00 ± 0.02 | 66.85 ± 0.28 | 67.08 ± 0.76 | 78.76 ± 0.51 | 61.25 ± 0.61 |
+| `w4_cub_bacon_dp_a00` | 1 | 100 | 43.84 | 66.23 | 70.17 | 68.65 | 68.40 | 79.65 | 63.75 |
+| `w4_cub_bacon_dp_a10` | 3 | 100 | 45.20 ± 1.84 | 72.36 ± 0.30 | 76.03 ± 0.40 | 75.48 ± 1.42 | 75.66 ± 1.02 | 85.46 ± 0.22 | 70.96 ± 1.05 |
 | `w4_cub_bacon_plain` | 3 | 100 | 38.77 ± 0.42 | 65.62 ± 1.17 | 67.53 ± 0.95 | 68.15 ± 0.76 | 68.02 ± 0.94 | 80.35 ± 0.51 | 60.90 ± 2.24 |
 | `w4_cub_selex_dp_a10` | 3 | 50 | n/a | 69.71 ± 1.02 | 73.44 ± 0.51 | 69.29 ± 0.47 | 69.16 ± 0.32 | 83.39 ± 0.65 | 67.87 ± 0.55 |
 | `w4_cub_selex_plain` | 3 | 50 | n/a | 68.36 ± 0.98 | 69.99 ± 0.56 | 68.84 ± 0.74 | 69.38 ± 0.59 | 81.67 ± 0.47 | 67.11 ± 1.03 |
-
-## 2. 10 pack Wave-4 ĐANG CHẠY SONG SONG (Modal L4)
-| Tài khoản | Pack | Tiến độ (11:33) |
-|---|---|---|
-| `ttmai608` | `SelEx × CUB & Aircraft IR10` (12 lượt) | **6/12 xong (`CUB` đủ!)**, `Aircraft` đang chạy `ep 005/050` |
-| `nguyentranminhtam05022004` | `BaCon × CUB IR10` (9 lượt) | **3/9 xong (`plain` đủ!)**, 6 lượt `dp` sắp xong |
-| `roy-otaku-214` | `SelEx × CIFAR-100 IR50` (6 lượt, 20ep) | Đã qua `ep 010/020` (`RAW+CW ~73.6`) |
-| `nguyentranminhtam2004` | `SimGCD × CUB IR10` (200 epoch, 9 lượt) | `ep 110/200` |
-| `wstwoplh27` | `Balanced GCD SimGCD × CUB IR1` (9 lượt) | Đã qua `ep 050/100` (`PLDA+CW ~81.6`) |
-| `nguyentranminhtam050204` | `CloSeR × SimGCD Cars IR10` (3 lượt) | `ep 070/100` |
-| `aloalo` | `CloSeR × SimGCD Aircraft IR10` (3 lượt) | Đã qua `ep 050/100` |
-| `aloalo` | `SEAL × CIFAR-100 IR50` (6 lượt) | Đang chạy |
-| `wsoneplh10` | `BaCon × CIFAR-100 IR50` (9 lượt) | `ep 020/100` |
-| `wsoneplh27` | `SimGCD × Herbarium-19` (9 lượt) | `ep 001/100` |

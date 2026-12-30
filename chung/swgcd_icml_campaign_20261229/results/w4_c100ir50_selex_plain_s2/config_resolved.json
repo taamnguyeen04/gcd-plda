@@ -1,0 +1,15 @@
+{
+  "campaign": "swgcd-icml-selex-w4-20261230",
+  "host": "SelEx",
+  "out_volume": "swgcd-out-20261230",
+  "spec": {
+    "run_name": "w4_c100ir50_selex_plain_s2",
+    "dataset": "cifar100",
+    "imb_ratio": 50,
+    "seed": 2,
+    "epochs": 20,
+    "srd_weight": 0.0,
+    "anchor_alpha": 1.0
+  },
+  "command": "python3 -u sowf_a6000/train_selex_killtest.py --run_name w4_c100ir50_selex_plain_s2 --dataset cifar100 --imb_ratio 50 --seed 2 --official_selex --srd_weight 0.0 --sowf_mode dual_pow --sowf_beta 0.20 --sowf_refresh 10 --anchor_alpha 1.0 --eval_epochs 10,20 --save_ckpt --out_root /out-storage/swgcd_icml_selex_w4_20261230 --overwrite"
+}

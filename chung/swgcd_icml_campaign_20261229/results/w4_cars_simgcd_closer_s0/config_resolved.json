@@ -1,0 +1,14 @@
+{
+  "campaign": "swgcd-icml-wave4-20261230",
+  "out_volume": "swgcd-out-20261230",
+  "spec": {
+    "run_name": "w4_cars_simgcd_closer_s0",
+    "host": "simgcd",
+    "dataset": "scars",
+    "imb_ratio": 10,
+    "seed": 0,
+    "srd_weight": 2.0,
+    "closer_teacher": true
+  },
+  "command": "python3 -u sowf_a6000/train_simgcd_killtest.py --dataset scars --imb_ratio 10 --seed 0 --epochs 100 --batch_size 128 --num_workers 4 --grad_from_block 11 --bb_lr_scale 1.0 --sowf_mode dual_pow --sowf_beta 0.2 --srd_weight 2.0 --srd_tau_t 0.10 --srd_tau_s 0.15 --anchor_alpha 1.0 --sowf_refresh 10 --out_root /out-storage/swgcd_icml_w4_20261230 --run_name w4_cars_simgcd_closer_s0 --eval_epochs 50,100 --save_ckpt --overwrite --closer_teacher --closer_epochs 20"
+}
